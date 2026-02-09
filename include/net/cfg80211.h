@@ -3181,6 +3181,7 @@ struct cfg80211_auth_request {
  *	if this is %NULL for a link, that link is not requested
  * @elems: extra elements for the per-STA profile for this link
  * @elems_len: length of the elements
+ * @bw_limit: maximum allowed channel width (MHz) for this link
  * @disabled: If set this link should be included during association etc. but it
  *	should not be used until enabled by the AP MLD.
  * @error: per-link error code, must be <= 0. If there is an error, then the
@@ -3190,6 +3191,7 @@ struct cfg80211_assoc_link {
 	struct cfg80211_bss *bss;
 	const u8 *elems;
 	size_t elems_len;
+	u32 bw_limit;
 	bool disabled;
 	int error;
 };

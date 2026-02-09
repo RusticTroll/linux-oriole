@@ -5949,7 +5949,32 @@ ieee80211_determine_our_sta_mode(struct ieee80211_sub_if_data *sdata,
 				 "no EHT 320 MHz cap in 6 GHz, limiting to 160 MHz\n");
 
 out:
-	if (req && req->bw_limit) {
+	if (req && req->link_id >= 0) {
+		/* MLO is enabled, apply bandwidth limit based on per-link request */
+		enum ieee80211_conn_bw_limit link_bw_limit;
+		switch (req->links[link_id].bw_limit) {
+			case 20:
+				link_bw_limit = IEEE80211_CONN_BW_LIMIT_20;
+				break;
+			case 40:
+				link_bw_limit = IEEE80211_CONN_BW_LIMIT_40;
+				break;
+			case 80:
+				link_bw_limit = IEEE80211_CONN_BW_LIMIT_80;
+				break;
+			case 160:
+				link_bw_limit = IEEE80211_CONN_BW_LIMIT_160;
+				break;
+			default:
+				link_bw_limit = IEEE80211_CONN_BW_LIMIT_320;
+				break;
+		}
+
+		conn->bw_limit = min_t(enum ieee80211_conn_bw_limit,
+			conn->bw_limit,
+			link_bw_limit);
+	} else if (req) {
+		/* MLO is disabled, apply bandwidth limit based on non-MLO limit */
 		enum ieee80211_conn_bw_limit req_bw_limit;
 		switch (req->bw_limit) {
 			case 20:

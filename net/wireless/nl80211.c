@@ -11863,6 +11863,9 @@ static int nl80211_process_links(struct cfg80211_registered_device *rdev,
 
 		links[link_id].disabled =
 			nla_get_flag(attrs[NL80211_ATTR_MLO_LINK_DISABLED]);
+
+		if (attrs[NL80211_ATTR_CHANNEL_WIDTH])
+			links[link_id].bw_limit = nl80211_chan_width_to_mhz(nla_get_u32(attrs[NL80211_ATTR_CHANNEL_WIDTH]));
 	}
 
 	return 0;
