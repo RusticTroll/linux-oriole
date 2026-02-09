@@ -12064,6 +12064,9 @@ static int nl80211_associate(struct sk_buff *skb, struct genl_info *info)
 
 		if (info->attrs[NL80211_ATTR_ASSOC_MLD_EXT_CAPA_OPS])
 			return -EINVAL;
+
+		if (info->attrs[NL80211_ATTR_CHANNEL_WIDTH])
+			req.bw_limit = nl80211_chan_width_to_mhz(nla_get_u32(info->attrs[NL80211_ATTR_CHANNEL_WIDTH]));
 	}
 
 	err = nl80211_crypto_settings(rdev, info, &req.crypto, 1);

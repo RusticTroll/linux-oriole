@@ -3281,6 +3281,8 @@ enum cfg80211_assoc_req_flags {
  *	valid iff @link_id >= 0
  * @ext_mld_capa_ops: extended MLD capabilities and operations set by
  *	userspace for the association
+ * @bw_limit: maximum allowed channel width (MHz) for this association
+ * (only applicable for non-MLD associations)
  */
 struct cfg80211_assoc_request {
 	struct cfg80211_bss *bss;
@@ -3302,6 +3304,7 @@ struct cfg80211_assoc_request {
 	const u8 *ap_mld_addr;
 	s8 link_id;
 	u16 ext_mld_capa_ops;
+	u32 bw_limit;
 };
 
 /**
