@@ -34,6 +34,7 @@
 #include "fw/api/d3.h"
 #endif /* CONFIG_PM_SLEEP */
 #include "iwl-trans.h"
+#include "iwl-nvm-parse.h"
 
 #define IWL_MLD_LIMITS(ap)					\
 	{							\
@@ -1892,6 +1893,35 @@ iwl_mld_mac80211_ampdu_action(struct ieee80211_hw *hw,
 	return ret;
 }
 
+static int iwl_mld_op_get_antenna(struct ieee80211_hw *hw, int radio_idx,
+			   u32 *tx_ant, u32 *rx_ant)
+{
+	struct iwl_mld *mld = IWL_MAC80211_GET_MLD(hw);
+	*tx_ant = iwl_mld_get_valid_tx_ant(mld);
+	*rx_ant = iwl_mld_get_valid_rx_ant(mld);
+	return 0;
+}
+
+static int iwl_mld_op_set_antenna(struct ieee80211_hw *hw, int radio_idx, u32 tx_ant,
+			   u32 rx_ant)
+{
+	struct iwl_mld *mld = IWL_MAC80211_GET_MLD(hw);
+
+	if (!mld->nvm_data)
+		return -EBUSY;
+
+	/* mac80211 ensures the device is not started,
+	 * so the firmware cannot be running
+	 */
+
+	mld->set_tx_ant = tx_ant;
+	mld->set_rx_ant = rx_ant;
+
+	iwl_reinit_cab(mld->trans, mld->nvm_data, tx_ant, rx_ant, mld->fw);
+
+	return 0;
+}
+
 static bool iwl_mld_can_hw_csum(struct sk_buff *skb)
 {
 	u8 protocol = ip_hdr(skb)->protocol;
@@ -2631,6 +2661,8 @@ const struct ieee80211_ops iwl_mld_hw_ops = {
 	.flush = iwl_mld_mac80211_flush,
 	.flush_sta = iwl_mld_mac80211_flush_sta,
 	.ampdu_action = iwl_mld_mac80211_ampdu_action,
+	.get_antenna = iwl_mld_op_get_antenna,
+	.set_antenna = iwl_mld_op_set_antenna,
 	.can_aggregate_in_amsdu = iwl_mld_mac80211_can_aggregate,
 	.sync_rx_queues = iwl_mld_mac80211_sync_rx_queues,
 	.link_sta_rc_update = iwl_mld_sta_rc_update,
